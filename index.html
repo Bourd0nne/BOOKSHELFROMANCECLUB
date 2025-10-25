@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <title>The Romance Bookshelf Club</title>
+  <style>
+    body {
+      font-family: "Times New Roman", serif;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 { color: #B76FBD; }
+    h2 { color: pink; }
+    section { margin-bottom: 20px; }
+    img { display: block; margin: 0 auto; border-radius: 8px; }
+
+    table {
+      border-collapse: collapse;
+      margin: 20px auto;
+    }
+
+    th, td {
+      border: 2px solid black;
+      width: 70px;
+      height: 70px;
+      text-align: right;
+      vertical-align: top;
+      padding: 5px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    th { background-color: #ffb6d6; }
+    td.selected { outline: 3px solid #B76FBD; }
+
+    #selected-info {
+      margin-top: 20px;
+      font-weight: bold;
+      text-align: left;
+      display: inline-block;
+    }
+
+    .user-entry {
+      margin-bottom: 5px;
+    }
+
+    .delete-btn {
+      cursor: pointer;
+      color: blue;
+      margin-left: 10px;
+      font-weight: bold;
+    }
+
+    input, button {
+      padding: 6px;
+      margin: 5px;
+      border-radius: 4px;
+      border: 1px solid #aaa;
+    }
+
+    button {
+      background-color: #f527ad;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+
+    button:hover { background-color: #d91f92; }
+
+    /* Styles pour la section des livres */
+    .books-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .book-card {
+      display: flex;
+      width: 500px;
+      background-color: #fff0f5;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .book-image {
+      position: relative;
+      flex: 0 0 150px;
+    }
+
+    .book-image img {
+      width: 100%;
+      display: block;
+      border-radius: 10px 0 0 10px;
+    }
+
+    .vote-count {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255,255,255,0.85);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-weight: bold;
+    }
+
+    figcaption {
+      padding: 15px;
+      font-size: 14px;
+      line-height: 1.5;
+      flex: 1;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <h1><em>THE ROMANCE BOOKSHELF CLUB</em></h1>
+
+  <section>
+    <h2>OCTOBRE 2025</h2>
+  </section>
+
+  <section>
+    <p><em>Les filles du Romance Bookshelf Club sont invitées à faire part de leurs disponibilités pour les prochaines réunions du bookclub.</em></p>
+    <h5>Première lecture : <strong>Cross the Line</strong> – Simone SOLTANI</h5>
+  </section>
+
+  <section>
+    <img src="https://m.media-amazon.com/images/I/81FEpIR0rCL.jpg" alt="Cross the Line" width="29%">
+  </section>
+
+  <!-- Formulaire prénom -->
+  <div>
+    <label for="username">Ton prénom :</label>
+    <input type="text" id="username" placeholder="Ex: Beyonce Knowles">
+    <button id="saveUser">Valider</button>
+  </div>
+
+  <!-- Calendrier -->
+  <table id="calendar">
+    <thead>
+      <tr>
+        <th>Lundi</th><th>Mardi</th><th>Mercredi</th><th>Jeudi</th>
+        <th>Vendredi</th><th>Samedi</th><th>Dimanche</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Les lignes seront générées par JavaScript -->
+    </tbody>
+  </table>
+
+  <div id="selected-info">Aucune date sélectionnée</div>
+
+  <script>
+    const calendarBody = document.querySelector("#calendar tbody");
+    const usernameInput = document.getElementById("username");
+    const saveUserBtn = document.getElementById("saveUser");
+    const selectedInfo = document.getElementById("selected-info");
+
+    let currentUser = "";
+    let selectedDates = [];
+    const allUsers = [];
+
+    function generateCalendar(year, month) {
+      calendarBody.innerHTML = "";
+      const firstDay = new Date(year, month, 1).getDay(); // 0 = dimanche
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      let date = 1;
+      for (let i = 0; i < 6; i++) {
+        const row = document.createElement("tr");
+        for (let j = 1; j <= 7; j++) {
+          const cell = document.createElement("td");
+          const dayIndex = (firstDay === 0 ? 7 : firstDay);
+          if (i === 0 && j < dayIndex) { cell.textContent = ""; }
+          else if (date > daysInMonth) { cell.textContent = ""; }
+          else { cell.textContent = date; date++; }
+          row.appendChild(cell);
+        }
+        calendarBody.appendChild(row);
+      }
+    }
+
+    // Calendrier pour octobre 2025
+    generateCalendar(2025, 9);
+
+    calendarBody.addEventListener("click", (event) => {
+      const cell = event.target.closest("td");
+      if (!cell || cell.textContent.trim() === "") return;
+      if (!currentUser) { alert("Veuillez d'abord entrer votre prénom !"); return; }
+
+      const day = cell.textContent.trim();
+      if (selectedDates.includes(day)) {
+        selectedDates.splice(selectedDates.indexOf(day), 1);
+        cell.classList.remove("selected");
+      } else {
+        selectedDates.push(day);
+        cell.classList.add("selected");
+      }
+    });
+
+    saveUserBtn.addEventListener("click", () => {
+      const name = usernameInput.value.trim();
+      if (!name) { alert("Veuillez entrer votre prénom !"); return; }
+      if (selectedDates.length === 0) { alert("Veuillez sélectionner au moins une date !"); return; }
+
+      allUsers.push({ name, dates: [...selectedDates] });
+      updateSelectedInfo();
+
+      currentUser = "";
+      selectedDates = [];
+      usernameInput.value = "";
+      document.querySelectorAll("#calendar td").forEach(td => td.classList.remove("selected"));
+    });
+
+    function updateSelectedInfo() {
+      selectedInfo.innerHTML = "";
+      if (allUsers.length === 0) {
+        selectedInfo.textContent = "Aucune date sélectionnée";
+        return;
+      }
+
+      allUsers.forEach((user, index) => {
+        const div = document.createElement("div");
+        div.className = "user-entry";
+        div.textContent = `${user.name} : ${user.dates.join(", ")}`;
+
+        const deleteBtn = document.createElement("span");
+        deleteBtn.className = "delete-btn";
+        deleteBtn.textContent = "🗑️";
+        deleteBtn.title = "Supprimer cet enregistrement";
+        deleteBtn.addEventListener("click", () => {
+          allUsers.splice(index, 1);
+          updateSelectedInfo();
+        });
+
+        div.appendChild(deleteBtn);
+        selectedInfo.appendChild(div);
+      });
+    }
+
+    usernameInput.addEventListener("input", () => { currentUser = usernameInput.value.trim(); });
+  </script>
+
+  <!-- Section des livres avec votes -->
+  <section>
+    <h1>WHAT ARE WE READING NEXT ?</h1>
+    <h5>Select the books that intrigue you the most that you want to read next in the bookclub</h5>
+    <p><em>Click on the book to vote for it</em></p>
+
+    <div class="books-container">
+      <!-- Livre 1 -->
+      <figure class="book-card">
+        <div class="book-image">
+          <img src="https://media.theeverymom.com/wp-content/uploads/2025/07/29071041/book-to-movie-adaptation-the-everymom8.jpg" alt="Beachread by Emily Henri">
+          <div class="vote-count">Votes: 0</div>
+        </div>
+        <figcaption>
+          A romance writer who no longer believes in love and a literary author stuck in a rut are forced to live next door to each other for the summer. January Andrews writes happily-ever-afters. Augustus Everett kills off his entire cast. They're total opposites—until a summer-long challenge forces them out of their creative ruts.
+        </figcaption>
+      </figure>
+
+      <!-- Livre 2 -->
+      <figure class="book-card">
+        <div class="book-image">
+          <img src="https://m.media-amazon.com/images/I/71z60hG2bvL.jpg" alt="China Rich Girlfriend">
+          <div class="vote-count">Votes: 0</div>
+        </div>
+        <figcaption>
+          Rachel Chu is married to Singapore’s most eligible bachelor, Nick Young—but meeting his ultra-wealthy, larger-than-life family in China is a whole other challenge. Funny, glamorous, and full of unexpected twists, China Rich Girlfriend is a sparkling look at love, money, and family.
+        </figcaption>
+      </figure>
+
+      <!-- Livre 3 -->
+      <figure class="book-card">
+        <div class="book-image">
+          <img src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1660589764l/60417459.jpg" alt="The Book Nook Romance">
+          <div class="vote-count">Votes: 0</div>
+        </div>
+        <figcaption>
+          A self-proclaimed book hater and bestselling author meet at a bookstore event. When messy family ties jeopardize the future of the Book Nook, Drew is caught between a bookshelf and a hard place. Jasper is the plot twist she never saw coming.
+        </figcaption>
+      </figure>
+
+      <!-- Livre 4 -->
+      <figure class="book-card">
+        <div class="book-image">
+          <img src="https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1731022378i/220687884.jpg" alt="Avery Fox Story">
+          <div class="vote-count">Votes: 0</div>
+        </div>
+        <figcaption>
+          Pop singer Avery Fox becomes a national joke. Escaping to her estranged grandmother Lottie’s ranch in Oklahoma, she faces challenges while the man who runs the ranch despises her.
+        </figcaption>
+      </figure>
+
+      <!-- Livre 5 -->
+      <figure class="book-card">
+        <div class="book-image">
+          <img src="https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1743281317i/216437557.jpg" alt="Samantha & Xavier">
+          <div class="vote-count">Votes: 0</div>
+        </div>
+        <figcaption>
+          There might be no such a thing as a perfect guy, but Xavier Rush comes disastrously close. Samantha is forced to admit the truth about her family and love, while Xavier proves that even sculpted gods can say the absolute wrong thing.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <script>
+    document.querySelectorAll('.book-card').forEach(card => {
+      let votes = 0;
+      card.addEventListener('click', () => {
+        votes++;
+        card.querySelector('.vote-count').textContent = `Votes: ${votes}`;
+      });
+    });
+  </script>
+</body>
+</html>
